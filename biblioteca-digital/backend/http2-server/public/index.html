@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        premium: {
+                            dark: '#0f172a',
+                            card: '#1e293b',
+                            accent: '#334155',
+                            border: '#475569',
+                            gold: '#fbbf24',
+                            silver: '#e2e8f0',
+                            text: '#f1f5f9'
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="h-full bg-premium-dark font-sans text-premium-text">
+    <!-- Header Premium -->
+    <header class="bg-premium-card border-b border-premium-border shadow-2xl">
+        <div class="container mx-auto px-6 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-gradient-to-r from-blue-600 to-blue-400 p-3 rounded-2xl shadow-lg">
+                        <i class="fas fa-book-open text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-blue-300 bg-clip-text text-transparent">
+                            Biblioteca Digital
+                        </h1>
+                        <p class="text-premium-silver text-sm mt-1">Sistema avançado com HTTP/2 & gRPC</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="flex space-x-3">
+                        <span class="bg-emerald-900 text-emerald-300 px-3 py-1 rounded-full text-sm font-medium">
+                            <i class="fas fa-signal mr-1"></i>HTTP/2
+                        </span>
+                        <span class="bg-purple-900 text-purple-300 px-3 py-1 rounded-full text-sm font-medium">
+                            <i class="fas fa-bolt mr-1"></i>gRPC
+                        </span>
+                    </div>
+                    <p class="text-premium-silver text-xs mt-2">Serviços ativos</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <div class="grid lg:grid-cols-2 gap-8">
+            
+            <!-- Seção HTTP/2 -->
+            <section class="bg-premium-card rounded-2xl shadow-2xl border border-premium-border p-8">
+                <div class="flex items-center mb-6">
+                    <div class="bg-gradient-to-r from-emerald-600 to-emerald-400 p-3 rounded-xl mr-4">
+                        <i class="fas fa-server text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-emerald-400">Gerenciar Acervo</h2>
+                        <p class="text-premium-silver">Controle completo da biblioteca</p>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Ações Rápidas -->
+                    <div class="flex space-x-4">
+                        <button onclick="biblioteca.showAddBookModal()"
+                                class="flex-1 bg-emerald-900 hover:bg-emerald-800 text-emerald-300 px-4 py-3 rounded-xl font-medium transition-all duration-300 hover:scale-105">
+                            <i class="fas fa-plus mr-2"></i>Novo Livro
+                        </button>
+                    </div>
+
+                    <!-- Filtros -->
+                    <div class="bg-premium-accent rounded-xl p-4">
+                        <h3 class="font-semibold text-premium-silver mb-3 flex items-center">
+                            <i class="fas fa-filter mr-2"></i>Filtrar por Status
+                        </h3>
+                        <div class="flex space-x-2">
+                            <button onclick="biblioteca.filterBooks('all')" 
+                                    class="filter-btn active bg-blue-900 text-blue-300 px-4 py-2 rounded-lg text-sm font-medium transition-all">
+                                <i class="fas fa-layer-group mr-1"></i>Todos
+                            </button>
+                            <button onclick="biblioteca.filterBooks('available')" 
+                                    class="filter-btn bg-emerald-900 text-emerald-300 px-4 py-2 rounded-lg text-sm font-medium transition-all">
+                                <i class="fas fa-check mr-1"></i>Disponíveis
+                            </button>
+                            <button onclick="biblioteca.filterBooks('unavailable')" 
+                                    class="filter-btn bg-red-900 text-red-300 px-4 py-2 rounded-lg text-sm font-medium transition-all">
+                                <i class="fas fa-times mr-1"></i>Indisponíveis
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Livros -->
+                    <div class="bg-premium-accent rounded-xl p-4">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-semibold text-premium-silver flex items-center">
+                                <i class="fas fa-books mr-2"></i>Acervo Digital
+                            </h3>
+                            <span id="booksCount" class="text-xs bg-premium-dark text-premium-silver px-2 py-1 rounded">
+                                Carregando...
+                            </span>
+                        </div>
+                        <div id="booksList" class="space-y-3 max-h-96 overflow-y-auto">
+                            <div class="text-center text-premium-silver py-8">
+                                <i class="fas fa-book-open text-4xl mb-3 opacity-50"></i>
+                                <p>Carregando acervo...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção gRPC -->
+            <section class="bg-premium-card rounded-2xl shadow-2xl border border-premium-border p-8">
+                <div class="flex items-center mb-6">
+                    <div class="bg-gradient-to-r from-purple-600 to-purple-400 p-3 rounded-xl mr-4">
+                        <i class="fas fa-bolt text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-purple-400">Busca Inteligente</h2>
+                        <p class="text-premium-silver">Encontre livros instantaneamente</p>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Busca -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-premium-silver text-sm font-medium mb-2">
+                                <i class="fas fa-search mr-1"></i>Buscar Livros
+                            </label>
+                            <input id="searchQuery" 
+                                   placeholder="Título, autor ou categoria..." 
+                                   class="w-full bg-premium-accent border border-premium-border text-premium-text rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                   oninput="biblioteca.debouncedSearch()">
+                        </div>
+                        
+                        <button onclick="biblioteca.searchBooks()" 
+                                class="w-full bg-purple-900 hover:bg-purple-800 text-purple-300 px-6 py-3 rounded-xl font-medium transition-all duration-300 hover:scale-105">
+                            <i class="fas fa-bolt mr-2"></i>Buscar com gRPC
+                        </button>
+                    </div>
+
+                    <!-- Resultados -->
+                    <div class="bg-premium-accent rounded-xl p-4">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-semibold text-premium-silver flex items-center">
+                                <i class="fas fa-chart-line mr-2"></i>Resultados da Busca
+                            </h3>
+                            <span id="resultsCount" class="text-xs bg-premium-dark text-premium-silver px-2 py-1 rounded">
+                                -
+                            </span>
+                        </div>
+                        <div id="searchResults" class="space-y-3 max-h-96 overflow-y-auto">
+                            <div class="text-center text-premium-silver py-8">
+                                <i class="fas fa-search text-4xl mb-3 opacity-50"></i>
+                                <p>Digite termos para buscar no acervo</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Status do Sistema -->
+        <div class="mt-8 bg-premium-card rounded-2xl shadow-2xl border border-premium-border p-6">
+            <h3 class="text-xl font-bold text-blue-400 mb-4 flex items-center">
+                <i class="fas fa-info-circle mr-2"></i>Status do Sistema
+            </h3>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="text-center p-4 bg-premium-accent rounded-xl">
+                    <i class="fas fa-server text-emerald-400 text-2xl mb-2"></i>
+                    <h4 class="font-semibold text-emerald-400">HTTP/2</h4>
+                    <p class="text-premium-silver text-sm">Gerenciamento</p>
+                    <div class="mt-2">
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-emerald-900 text-emerald-300">
+                            <i class="fas fa-circle mr-1 text-xs"></i> Online
+                        </span>
+                    </div>
+                </div>
+                <div class="text-center p-4 bg-premium-accent rounded-xl">
+                    <i class="fas fa-bolt text-purple-400 text-2xl mb-2"></i>
+                    <h4 class="font-semibold text-purple-400">gRPC</h4>
+                    <p class="text-premium-silver text-sm">Busca Rápida</p>
+                    <div class="mt-2">
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-900 text-purple-300">
+                            <i class="fas fa-circle mr-1 text-xs"></i> Online
+                        </span>
+                    </div>
+                </div>
+                <div class="text-center p-4 bg-premium-accent rounded-xl">
+                    <i class="fas fa-book text-blue-400 text-2xl mb-2"></i>
+                    <h4 class="font-semibold text-blue-400">Acervo</h4>
+                    <p id="totalBooks" class="text-premium-silver text-sm">Carregando...</p>
+                    <div class="mt-2">
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-900 text-blue-300">
+                            <i class="fas fa-sync-alt mr-1 text-xs"></i> Atualizado
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Adicionar Livro -->
+    <div id="addBookModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center hidden z-50">
+        <div class="bg-premium-card rounded-2xl p-8 max-w-md w-full mx-4 border border-premium-border shadow-2xl">
+            <h3 class="text-2xl font-bold text-emerald-400 mb-6 flex items-center">
+                <i class="fas fa-plus-circle mr-3"></i>Adicionar Novo Livro
+            </h3>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-premium-silver text-sm font-medium mb-2">Título do Livro</label>
+                    <input id="modalTitle" placeholder="Ex: Dom Casmurro" class="w-full bg-premium-accent border border-premium-border text-premium-text rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-premium-silver text-sm font-medium mb-2">Autor</label>
+                    <input id="modalAuthor" placeholder="Ex: Machado de Assis" class="w-full bg-premium-accent border border-premium-border text-premium-text rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-premium-silver text-sm font-medium mb-2">Categoria</label>
+                    <input id="modalCategory" placeholder="Ex: Literatura, História, Ficção..." class="w-full bg-premium-accent border border-premium-border text-premium-text rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-premium-silver text-sm font-medium mb-2">Ano de Publicação</label>
+                    <input id="modalYear" placeholder="Ex: 1899" type="number" class="w-full bg-premium-accent border border-premium-border text-premium-text rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <div class="flex space-x-4 mt-8">
+                <button onclick="biblioteca.hideAddBookModal()" class="flex-1 bg-premium-accent hover:bg-premium-border text-premium-silver px-4 py-3 rounded-xl font-medium transition-all duration-300">
+                    Cancelar
+                </button>
+                <button onclick="biblioteca.addBook()" class="flex-1 bg-emerald-900 hover:bg-emerald-800 text-emerald-300 px-4 py-3 rounded-xl font-medium transition-all duration-300 hover:scale-105">
+                    <i class="fas fa-save mr-2"></i>Salvar Livro
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
